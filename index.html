@@ -888,7 +888,9 @@
             "unidirectional": { "type": "string" },
             "openEhrConfig": { "type": "object", "properties": { "archetype": { "type": "string" }, "revision": { "type": "string" } }, "required": ["archetype"] },
             "fhirConfig": { "type": "object", "properties": { "structureDefinition": { "type": "string", "format": "uri" } }, "required": ["structureDefinition"] }
-          }, "required": ["system", "version"]
+          },
+          "conceptmap": { "type": ["string", "null"] },
+          "required": ["system", "version"]
         },
 
         "preprocessor": {
@@ -950,6 +952,8 @@
 
             "link": { "type": ["object", "null"], "properties": { "meaning": { "type": "string" }, "type": { "type": "string" } } },
 
+            "conceptmap": { "type": ["string", "null"] },
+
           }, "required": ["name"], "title": "Model Mapping"
         }
       },
@@ -1003,6 +1007,8 @@
         "spec.openEhrConfig.revision": { d: "States what revision of the archetype this mapping applies for." },
         "spec.fhirConfig": { d: "FHIR side of the model." },
         "spec.fhirConfig.structureDefinition": { d: "Canonical URL (URI) of the FHIR StructureDefinition – a base resource or a profile – e.g. <code>http://hl7.org/fhir/StructureDefinition/Observation</code>." },
+        "spec.conceptmap": { d: "Canonical URL of a FHIR ConceptMap (<code>ConceptMap.url</code>) applied globally across the entire model; any codes defined in this ConceptMap that appear within the mappings are automatically translated." },
+        
         "mappings": { d: "Ordered list of element mapping rules (<em>Model Mapping</em>). Each rule connects one FHIR path with one openEHR path, optionally with conditions, nested rules or references.", ex: "mappings:\n  - name: systolic\n    with:\n      fhir: \"$resource.component.value\"\n      openehr: \"$archetype/data[at0001]/events[at0006]/data[at0003]/items[at0004]\"\n    type: QUANTITY" },
         "mappings[]": { d: "Model Mapping: a single mapping rule between a FHIR path and an openEHR path." },
         "mappings[].name": { d: "Name of the rule (e.g. <code>systolic</code>). Should be unique within the file; extensions refer to rules by name (<code>appendTo</code>, overwrite). The only required key of a rule." },
@@ -1040,7 +1046,7 @@
 
         "mappings[].link.meaning": { d: "Mandatory attribute for an openEHR link. Used to describe the relationship, usually in clinical terms, such as in response to (the relationship between test results and an order), follow-up to and so on. Such relationships can represent any clinically meaningful connection between pieces of information. Values for meaning include those described in Annex C, ENV 13606 pt 2 under the categories of generic , documenting and reporting , organisational , clinical , circumstancial , and view management ." },
         "mappings[].link.type": { d: "Mandatory attribute for an openEHR link. The type attribute is used to indicate a clinical or domain-level meaning for the kind of link, for example problem or issue . If type values are designed appropriately, they can be used by the requestor of EHR extracts to categorise links which must be followed and which can be broken when the extract is created." },
-
+        "mappings[].conceptmap": { d: "Canonical URL of a FHIR ConceptMap (<code>ConceptMap.url</code>) used to translate terminology codes specifically for this rule, serving as a dynamic, maintainable alternative to hard-coded <code>manual</code> mapping tables." },
 
 
         "preprocessor": { d: "Model-level rules evaluated before the element rules: which resources / data the model applies to and how hierarchy differences are handled.", ex: "preprocessor:\n  fhirCondition:\n    targetRoot: \"$resource\"\n    targetAttribute: \"code.coding.code\"\n    operator: \"one of\"\n    criteria: \"[85354-9]\"\n    identifying: true" },
